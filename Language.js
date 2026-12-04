@@ -1,6 +1,5 @@
-// Language.js - Từ điển ngữ nghĩa mở rộng mạnh phần modifiers (Luau / UI / Game / Code)
+// Language.js - Từ điển dữ liệu ngữ nghĩa (Actions, Targets, Modifiers)
 module.exports = {
-  // 1. Các hành động (Action)
   actions: {
     CREATE: [
       "tạo", "tạo ra", "tạo mới", "tạo nên", "tạo thành", "tạo lập", "tạo dựng", "tạo cụm",
@@ -48,11 +47,10 @@ module.exports = {
       "modify", "change", "set", "config", "configure", "tinh chỉnh", "cập nhật", "nâng cấp",
       "upgrade", "refactor", "tối ưu", "optimize", "format", "canh lại", "căn chỉnh",
       "căn lề", "căn giữa", "di chuyển", "move", "rotate", "xoay", "quay", "scale", "phóng to",
-      "thu nhỏ", "đảo", "lật", "bật", "tắt", "toggle"
+      "thu nhỏ", "đảo", "lật", "bật", "tắt", "toggle", "dí", "đuổi", "rượt", "chase", "follow"
     ]
   },
 
-  // 2. Đối tượng (Target)
   targets: {
     BUTTON: [
       "button", "nút", "nút bấm", "nut", "btn", "imagebutton", "textbutton", "nút nhấn",
@@ -83,6 +81,12 @@ module.exports = {
       "checkpoint", "vùng", "zone", "hitbox", "vùng va chạm", "đạn", "bullet", "xe", "vehicle",
       "máy bay", "tàu", "thuyền", "nhà", "house", "căn cứ", "base", "cầu", "bridge", "rương", "chest"
     ],
+    RIG: [
+      "rig", "dummy", "nhân vật", "character", "người chơi", "player", "npc", "boss",
+      "quái", "quái vật", "monster", "enemy", "kẻ địch", "bot", "ai", "đồng đội", "ally",
+      "humanoid", "humanoidrootpart", "torso", "head", "đầu", "thân", "tay", "chân",
+      "r6", "r15", "khung xương", "skeleton", "avatar", "thú cưng", "pet", "minion", "đệ"
+    ],
     EVENT: [
       "sự kiện", "event", "click", "mousebutton1click", "mousebutton2click", "activated",
       "bấm", "nhấn", "chạm", "touched", "touch", "touchstarted", "touchended", "hover",
@@ -94,7 +98,6 @@ module.exports = {
     ]
   },
 
-  // 3. Thuộc tính (Modifier) - mở rộng sâu nhiều nhóm thuộc tính
   modifiers: {
     RAINBOW: [
       "rainbow", "cầu vồng", "7 màu", "bảy màu", "đổi màu", "đổi màu liên tục",
@@ -165,6 +168,20 @@ module.exports = {
       "nhỏ", "bé", "small", "tiny", "mini", "little", "thu nhỏ", "giảm size",
       "giảm kích thước", "cỡ nhỏ", "tiểu", "nhỏ xíu", "bé tí", "bé xíu", "hẹp", "thấp",
       "mỏng", "nhỏ nhắn", "nhỏ bé", "tí hon", "siêu nhỏ", "gọn", "nhỏ gọn", "extra small", "xs"
+    ],
+    MOVE_CHASE: [
+      "dí", "dí theo", "dí sát", "dí liên tục", "đuổi", "đuổi theo", "đuổi kịp", "rượt",
+      "rượt theo", "chase", "chasing", "follow", "theo sau", "bám theo", "bám đuôi",
+      "đi theo", "chạy theo", "lần theo", "truy đuổi", "săn đuổi", "tìm và dí", "áp sát"
+    ],
+    MOVE_PATROL: [
+      "tuần tra", "đi qua đi lại", "chạy qua lại", "đi tới đi lui", "patrol", "wander",
+      "đi lang thang", "lang thang", "dạo quanh", "chạy vòng quanh", "đi tuần", "lượn"
+    ],
+    MOVE_TO: [
+      "di chuyển", "di chuyển tới", "đi tới", "chạy tới", "tiến tới", "tới vị trí",
+      "move to", "moveto", "walk to", "walkto", "pathfind", "pathfinding", "tìm đường",
+      "dịch chuyển", "teleport", "tp", "dịch chuyển tới", "nhảy tới"
     ],
     TRANSPARENT: [
       "trong suốt", "transparent", "transparency", "mờ", "bán trong suốt", "trong mờ",
