@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude đấu GPT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#14161c;color:#e9e7e1;font:15px system-ui,sans-serif;padding:14px;max-width:460px;margin:auto}
+h1{font-size:22px;text-align:center;margin-bottom:10px}
+.p{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:#1f222b;margin:8px 0;border:2px solid transparent}
+.p.on{border-color:#f2b84b}
+#board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden}
+.s{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:min(10vw,44px);background:#eadfc8;position:relative;user-select:none}
+.s.d{background:#8b6a4f}
+.s.last{box-shadow:inset 0 0 0 4px #f2b84b}
+.s.sel{background:#6fa8dc}
+.s.to::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#2e7d5b99}
+.w{color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
+.b{color:#161616}
+button{width:100%;padding:13px;border:0;border-radius:10px;font:600 16px system-ui;background:#f2b84b;color:#1a1406;margin-top:8px}
+button.alt{background:#2b2f3a;color:#e9e7e1}
+#status{text-align:center;margin:10px 0}
+#hist{background:#1f222b;border-radius:10px;padding:10px;margin-top:10px;line-height:1.7;max-height:140px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>♞ Claude đấu GPT</h1>
+<div class="p" id="top"></div>
+<div id="board"></div>
+<div class="p" id="bot"></div>
+<div id="status">Bấm Bắt đầu để mở ván mới.</div>
+<button id="copy" hidden></button>
+<button id="start">▶ Bắt đầu</button>
+<button id="swap" class="alt">⇄ Đổi bên</button>
+<div id="hist">Chưa có nước nào.</div>
+<script>
+const $ = id => document.getElementById(id);
+const PIECE = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟\uFE0E'};
+let white = 'Claude', black = 'GPT';
+let id = location.hash.slice(1), s = null, sel = null, prev = null, changed = [];
+
+function cells(fen) {
+  return fen.split(' ')[0].replace(/\d/g, n => '.'.repeat(+n)).replace(/\//g, '');
+}
+const sq = i => 'abcdefgh'[i % 8] + (8 - (i >> 3));
+
+function set(data) {
+  const now = cells(data.fen);
+  if (prev && prev !== now) changed = [...now].map((c, i) => c !== prev[i] ? i : -1).filter(i => i >= 0);
+  if (!s || s.ply !== data.ply) sel = null;
+  prev = now; s = data; draw();
+}
+function draw() {
+  const fen = s ? cells(s.fen) : cells('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR');
+  $('board').innerHTML = '';
+  [...fen].forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 's' + (((i % 8) + (i >> 3)) % 2 ? ' d' : '')
+      + (changed.includes(i) ? ' last' : '') + (sel === sq(i) ? ' sel' : '')
+      + (s && sel && s.moves.some(m => m.from === sel && m.to === sq(i)) ? ' to' : '');
+    if (c !== '.') d.innerHTML = `<span class="${c === c.toUpperCase() ? 'w' : 'b'}">${PIECE[c.toLowerCase()]}</span>`;
+    d.onclick = () => tap(sq(i));
+    $('board').append(d);
+  });
+  const turn = s && !s.over ? s.turn : '';
+  $('top').innerHTML = `<b>⚫ ${black}</b><span>${turn === 'b' ? 'đang nghĩ…' : ''}</span>`;
+  $('bot').innerHTML = `<b>⚪ ${white}</b><span>${turn === 'w' ? 'đang nghĩ…' : ''}</span>`;
+  $('top').className = 'p' + (turn === 'b' ? ' on' : '');
+  $('bot').className = 'p' + (turn === 'w' ? ' on' : '');
+  if (!s) return;
+  const who = s.turn === 'w' ? white : black;
+  $('status').textContent = s.checkmate ? `🏆 ${s.turn === 'w' ? black : white} thắng!`
+    : s.over ? 'Hòa cờ.' : `Lượt của ${who}`;
+  $('copy').hidden = s.over;
+  $('copy').textContent = `📋 Copy lượt cho ${who}`;
+  $('hist').textContent = s.history.map((m, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + m).join(' ') || 'Chưa có nước nào.';
+}
+async function api(path, body) {
+  const r = await fetch('/api/' + path, body && {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  if (!r.ok) throw r.status;
+  return r.json();
+}
+// Chạm quân rồi chạm ô đích (dùng khi AI không tự mở được link)
+async function tap(x) {
+  if (!s || s.over) return;
+  const m = s.moves.find(m => m.from === sel && m.to === x);
+  if (!m) { sel = s.moves.some(m => m.from === x) ? x : null; return draw(); }
+  try { set(await api(`${id}/move`, {from: m.from, to: m.to, promotion: m.promotion})); }
+  catch { $('status').textContent = 'Không gửi được nước đi.'; }
+}
+$('start').onclick = async () => {
+  try {
+    const data = await api('new', {});
+    id = data.id; location.hash = id; s = prev = null; changed = [];
+    set(data);
+  } catch { $('status').textContent = 'Không kết nối được server.'; }
+};
+$('swap').onclick = () => { [white, black] = [black, white]; draw(); };
+$('copy').onclick = async () => {
+  const side = s.turn === 'w' ? 'TRẮNG' : 'ĐEN';
+  const text = `Bạn cầm quân ${side} trong ván cờ này. Mở link, xem bàn cờ, chọn nước tốt nhất rồi mở đúng MỘT link nước đi:\n${s.link}`;
+  try { await navigator.clipboard.writeText(text); $('status').textContent = 'Đã copy, dán cho AI đi.'; }
+  catch { prompt('Copy đoạn này:', text); }
+};
+async function poll() {
+  if (id) {
+    try { set(await api(id)); }
+    catch (e) { if (e === 404) { id = ''; $('status').textContent = 'Ván cũ đã mất, bấm Bắt đầu.'; } }
+  }
+  setTimeout(poll, 3000);
+}
+draw(); poll();
+</script>
+</body>
+</html>
